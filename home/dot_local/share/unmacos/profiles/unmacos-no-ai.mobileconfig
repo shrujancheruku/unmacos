@@ -13,6 +13,8 @@
 			<string>C4E81D51-907C-451B-A1C1-3568194962B0</string>
 			<key>PayloadVersion</key>
 			<integer>1</integer>
+			<key>allowAppleIntelligenceReport</key>
+			<false/>
 			<key>allowAssistant</key>
 			<false/>
 			<key>allowExternalIntelligenceIntegrations</key>
@@ -23,13 +25,21 @@
 			<false/>
 			<key>allowImagePlayground</key>
 			<false/>
+			<key>allowImageWand</key>
+			<false/>
 			<key>allowMailSmartReplies</key>
 			<false/>
 			<key>allowMailSummary</key>
 			<false/>
+			<key>allowNotesTranscription</key>
+			<false/>
 			<key>allowNotesTranscriptionSummary</key>
 			<false/>
+			<key>allowPersonalizedHandwritingResults</key>
+			<false/>
 			<key>allowSafariSummary</key>
+			<false/>
+			<key>allowVisualIntelligenceSummary</key>
 			<false/>
 			<key>allowWritingTools</key>
 			<false/>
@@ -144,7 +154,7 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Disables Apple Intelligence, Siri, Writing Tools, Genmoji, Image Playground, ChatGPT integration and AI summaries. Remove in System Settings &gt; General &gt; Device Management to undo.</string>
+	<string>Disables Apple Intelligence, Siri, Writing Tools, Genmoji, Image Playground, Image Wand, ChatGPT integration, Visual Intelligence summaries, Notes transcription, handwriting refinement, Apple Intelligence reports and AI summaries. Remove in System Settings &gt; General &gt; Device Management to undo.</string>
 	<key>PayloadDisplayName</key>
 	<string>UnMacOS: no Apple Intelligence</string>
 	<key>PayloadIdentifier</key>
@@ -158,7 +168,7 @@
 	<key>PayloadType</key>
 	<string>Configuration</string>
 	<key>PayloadUUID</key>
-	<string>4B592B83-DA45-4543-A8D9-E181C58EC0EB</string>
+	<string>AA75D37B-5DE2-4F02-8960-1E5035DC42AF</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
 </dict>

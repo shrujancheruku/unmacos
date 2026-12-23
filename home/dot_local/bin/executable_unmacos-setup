@@ -250,7 +250,7 @@ ask_ticks() {
   chosen="$(pick "$GP_HEADER" "$sel" "${labels[@]}")" || cancel
   for i in "${rows[@]}"; do
     was=0; ! in_list "${Q_PL[i]}" "$sel" || was=1
-    ticked=0; ! printf '%s\n' "$chosen" | grep -qxF -- "${Q_PL[i]}" || ticked=1
+    ticked=0; ! grep -qxF -- "${Q_PL[i]}" <<<"$chosen" || ticked=1
     if (( ticked != GP_INVERT )); then put "${Q_K[i]}" true; else put "${Q_K[i]}" false; fi
     (( was == ticked )) || note "${Q_PL[i]}" "$( ((was)) && echo yes || echo no)" "$( ((ticked)) && echo yes || echo no)"
   done
@@ -308,7 +308,7 @@ ask_skip() {
     done < <(group_items "$g")
     chosen="$(pick "$g: untick what you don't want" "$sel" "${items[@]}")" || cancel
     for l in "${items[@]}"; do
-      printf '%s\n' "$chosen" | grep -qxF -- "$l" || skip_now="$skip_now${skip_now:+,}${l%%"$SEP"*}"
+      grep -qxF -- "$l" <<<"$chosen" || skip_now="$skip_now${skip_now:+,}${l%%"$SEP"*}"
     done
   done
   answer "$i" "$skip_now"
