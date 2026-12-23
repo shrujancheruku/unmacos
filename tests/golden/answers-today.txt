@@ -76,7 +76,7 @@ if [[ "${UNMACOS_KEEP_AI:-}" != 1 ]]; then
   # The profile's top-level PayloadUUID changes whenever its keys do, so an older
   # copy already installed gets queued again (approving it replaces the old one)
   want_uuid="$(/usr/libexec/PlistBuddy -c 'Print :PayloadUUID' "$profile")"
-  if profiles show -type configuration 2>/dev/null | grep -q "$want_uuid"; then
+  if grep -q "$want_uuid" <<<"$(profiles show -type configuration 2>/dev/null)"; then
     echo "    profile already installed"
   else
     # macOS needs a person to approve profiles; this queues it in System Settings
@@ -87,7 +87,7 @@ if [[ "${UNMACOS_KEEP_AI:-}" != 1 ]]; then
   fi
 
   # Writing Tools popup in every text field (needs sudo, so only when it isn't off yet)
-  if ! defaults read /Library/Preferences/FeatureFlags/Domain/WritingTools LightweightUI_macOS 2>/dev/null | grep -q "Enabled = 0"; then
+  if ! grep -q "Enabled = 0" <<<"$(defaults read /Library/Preferences/FeatureFlags/Domain/WritingTools LightweightUI_macOS 2>/dev/null)"; then
     sudo mkdir -p /Library/Preferences/FeatureFlags/Domain
     sudo defaults write /Library/Preferences/FeatureFlags/Domain/WritingTools LightweightUI_macOS -dict Enabled -bool false
   fi
