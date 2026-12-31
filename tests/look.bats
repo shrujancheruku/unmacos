@@ -58,13 +58,13 @@ golden() {
   golden fixed-light "$BATS_TEST_TMPDIR/out"
 }
 
-@test "render: every shipped Theme renders all 17 templates with no placeholder left" {
+@test "render: every shipped Theme renders all 18 templates with no placeholder left" {
   local theme name
   for theme in "$SHIPPED_SHARE"/themes/*/; do
     name="$(basename "$theme")"
     UNMACOS_THEME="$name" run look render "$BATS_TEST_TMPDIR/$name"
     [ "$status" -eq 0 ] || { echo "$name: $output"; false; }
-    [ "$(ls "$BATS_TEST_TMPDIR/$name"/*.* | grep -vc -e '/colors.toml$' -e '/theme.name$')" -eq 17 ]
+    [ "$(ls "$BATS_TEST_TMPDIR/$name"/*.* | grep -vc -e '/colors.toml$' -e '/theme.name$')" -eq 18 ]
     # colors.toml is the Theme's own file, copied, not rendered
     run grep -rl --exclude=colors.toml '{{' "$BATS_TEST_TMPDIR/$name"
     [ "$status" -eq 1 ] || { echo "$name: placeholders in $output"; false; }
@@ -484,4 +484,73 @@ reload_stubs() {
   run look reload
   [ "$status" -eq 0 ]
   [ ! -e "$STUB_LOG" ]
+}
+
+# superseedr_home: superseedr's config directory, as if it had run once, with a settings.toml
+superseedr_home() {
+  export UNMACOS_SUPERSEEDR_DIR="$BATS_TEST_TMPDIR/superseedr"
+  mkdir -p "$UNMACOS_SUPERSEEDR_DIR"
+  printf 'client_port = 6681\nui_theme = "deep_ocean"\n\n[download_diagnostics.global]\ndetail = "debug"\n' \
+    > "$UNMACOS_SUPERSEEDR_DIR/settings.toml"
+}
+
+@test "reload: superseedr gets the palette as a regular file and selects it while closed" {
+  look render "$UNMACOS_STATE/theme"
+  superseedr_home
+  pgrep() { return 1; }
+  export -f pgrep
+  run look reload
+  [ "$status" -eq 0 ]
+  local palette="$UNMACOS_SUPERSEEDR_DIR/themes/unmacos.toml"
+  # superseedr refuses a symlinked palette
+  [ -f "$palette" ] && [ ! -L "$palette" ]
+  cmp "$palette" "$UNMACOS_STATE/theme/superseedr.toml"
+  # the key lands at the top level, before the first table, and the rest is kept
+  [ "$(cat "$UNMACOS_SUPERSEEDR_DIR/settings.toml")" = "$(printf 'client_port = 6681\nui_theme = "deep_ocean"\n\nui_custom_theme = "unmacos"\n[download_diagnostics.global]\ndetail = "debug"')" ]
+  # a second reload replaces the key instead of adding another
+  run look reload
+  [ "$(grep -c '^ui_custom_theme' "$UNMACOS_SUPERSEEDR_DIR/settings.toml")" -eq 1 ]
+  python3 -c "import tomllib; d = tomllib.load(open('$UNMACOS_SUPERSEEDR_DIR/settings.toml', 'rb')); assert d['ui_custom_theme'] == 'unmacos'"
+}
+
+@test "reload: superseedr's settings are left alone while it runs, as it rewrites them on exit" {
+  look render "$UNMACOS_STATE/theme"
+  superseedr_home
+  local before
+  before="$(cat "$UNMACOS_SUPERSEEDR_DIR/settings.toml")"
+  pgrep() { [[ "${*: -1}" == superseedr ]]; }
+  export -f pgrep
+  run look reload
+  [ "$status" -eq 0 ]
+  [ -f "$UNMACOS_SUPERSEEDR_DIR/themes/unmacos.toml" ]
+  [ "$(cat "$UNMACOS_SUPERSEEDR_DIR/settings.toml")" = "$before" ]
+}
+
+@test "reload: without superseedr's config directory nothing is created for it" {
+  look render "$UNMACOS_STATE/theme"
+  export UNMACOS_SUPERSEEDR_DIR="$BATS_TEST_TMPDIR/superseedr"
+  run look reload
+  [ "$status" -eq 0 ]
+  [ ! -e "$UNMACOS_SUPERSEEDR_DIR" ]
+}
+
+@test "render: superseedr's palette is valid TOML with every colour set, for every shipped Theme" {
+  local t
+  for t in $(ls "$SHIPPED_SHARE/themes"); do
+    UNMACOS_THEME="$t" look render "$BATS_TEST_TMPDIR/$t"
+    python3 - "$BATS_TEST_TMPDIR/$t/superseedr.toml" <<'PY' || { echo "theme $t"; false; }
+import re, sys, tomllib
+d = tomllib.load(open(sys.argv[1], "rb"))
+assert d["schema_version"] == 1 and d["base"] in ("tokyo_night", "github_light")
+def walk(v):
+    if isinstance(v, dict):
+        for x in v.values(): yield from walk(x)
+    elif isinstance(v, list):
+        for x in v: yield from walk(x)
+    else: yield v
+for v in walk({k: d[k] for k in ("semantic", "scale")}):
+    assert re.fullmatch(r"#[0-9a-fA-F]{6}|White|Black", v), v
+assert len(d["scale"]["speed"]) == 8 and len(d["scale"]["ip_hash"]) == 14
+PY
+  done
 }

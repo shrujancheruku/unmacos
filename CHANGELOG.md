@@ -6,6 +6,9 @@ full notes for each are on [GitHub Releases](https://github.com/shrujancheruku/u
 ## [Unreleased]
 
 ### Added
+- superseedr follows the theme and repaints live. A theme applied while superseedr is closed
+  also selects the `unmacos` palette in its settings; while it is open, pick `unmacos` in its theme
+  menu once.
 - The Tune phase, `unmacos-tune` (menu → Tune the Look): pick Look Settings on your own desktop
   and see each one straight away as a Draft Look, then Save or Discard. Settings that can't be
   shown live are badged (after restart, after logout, on save) and applied when you save. The
