@@ -70,8 +70,8 @@ Enter, and the result is pasted straight into the app you came from.
 
 ### One theme, everywhere, instantly
 
-Pick a theme and the bar, window borders, terminal, tmux, btop, Neovim, Firefox, Spotify and Orca
-all change at once, including editors that are already open. The recording at the top of this page
+Pick a theme and the bar, window borders, terminal, tmux, btop, Neovim, Firefox, Spotify, Orca and
+superseedr all change at once, including editors that are already open. The recording at the top of this page
 is one command per switch, with the music still playing.
 
 There are 23 themes: a hand-tuned Tokyo Night and every Omarchy palette, from Catppuccin and

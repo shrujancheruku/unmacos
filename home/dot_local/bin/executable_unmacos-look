@@ -160,6 +160,26 @@ reload() {
     ln -sfn "$dir/$pywal" "$wal"
   fi
 
+  # superseedr (if it has ever run) reads custom palettes from its themes directory and
+  # refuses a symlink there, so copy ours in. It watches that directory and repaints
+  # live. Pick the palette in its settings only while it isn't running: it rewrites
+  # settings.toml on exit, so an edit made under it would be lost.
+  local seedr="${UNMACOS_SUPERSEEDR_DIR:-$HOME/Library/Application Support/com.github.jagalite.superseedr}"
+  if [[ -d "$seedr" && -f "$dir/superseedr.toml" ]]; then
+    mkdir -p "$seedr/themes"
+    cp "$dir/superseedr.toml" "$seedr/themes/.unmacos.toml.tmp"
+    mv -f "$seedr/themes/.unmacos.toml.tmp" "$seedr/themes/unmacos.toml"
+    local seedr_conf="$seedr/settings.toml"
+    if [[ -f "$seedr_conf" ]] && ! pgrep -xq superseedr; then
+      awk 'BEGIN { done = 0 }
+        /^ui_custom_theme *=/ { if (!done) print "ui_custom_theme = \"unmacos\""; done = 1; next }
+        !done && /^\[/ { print "ui_custom_theme = \"unmacos\""; done = 1 }
+        { print }
+        END { if (!done) print "ui_custom_theme = \"unmacos\"" }' "$seedr_conf" > "$seedr_conf.unmacos.tmp" \
+        && mv -f "$seedr_conf.unmacos.tmp" "$seedr_conf"
+    fi
+  fi
+
   [[ "${UNMACOS_NO_RELOAD:-}" == 1 ]] && return 0
 
   # --- Live reload (best effort) ---
